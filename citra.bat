@@ -9,13 +9,13 @@ echo   Laboratorium Komputasi Paralel ^& Pemrosesan Citra - FMIPA UNTAN
 echo ========================================================================
 echo.
 
-:: Pindah ke direktori skrip ini berada (folder UTS)
+:: Pindah ke direktori skrip ini berada (folder proyek UAS)
 cd /d "%~dp0"
 
 :: Cek keberadaan virtual environment
 if not exist ".venv\Scripts\python.exe" (
     echo [ERROR] Virtual environment .venv tidak ditemukan!
-    echo Harap pastikan folder .venv sudah terpasang di folder UTS.
+    echo Harap pastikan folder .venv sudah terpasang di folder proyek UAS.
     echo.
     pause
     exit /b 1
