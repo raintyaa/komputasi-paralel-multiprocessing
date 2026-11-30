@@ -125,7 +125,10 @@
       if (tabId === "live" && window.LiveTab && !window.LiveTab.booted) window.LiveTab.init();
       if (tabId === "benchmark" && window.BenchTab && !window.BenchTab.booted) window.BenchTab.init();
       if (tabId === "analysis" && window.ChartsTab && !window.ChartsTab.booted) window.ChartsTab.init();
-      if (tabId === "arch" && window.ArchTab && !window.ArchTab.booted) window.ArchTab.init();
+      if (tabId === "arch" && window.ArchTab) {
+        if (!window.ArchTab.booted) window.ArchTab.init();
+        else window.ArchTab.refresh();
+      }
     },
 
     bindTabs() {
