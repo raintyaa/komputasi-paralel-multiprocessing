@@ -52,8 +52,11 @@ Thumbs.db
 .idea/
 *.swp
 
-# Word lock files
+# Word lock files & temporary presentation scripts
 ~$*
+Naskah_Presentasi_*.docx
 
-
+# AI / Editor scratch directories
 .superpowers/
+.agents/
+.impeccable/
