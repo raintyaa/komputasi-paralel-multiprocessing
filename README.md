@@ -1,96 +1,105 @@
 # Analisis Kinerja dan Skalabilitas pada Operasi Filter Citra Digital Menggunakan Komputasi Paralel Berbasis Multiprocessing
 
-Repositori proyek tugas akhir mata kuliah **Komputasi Paralel** (Semester 5, Program Studi Rekayasa Sistem Komputer, Fakultas MIPA, Universitas Tanjungpura).
+Repositori proyek akhir mata kuliah **Praktikum Komputasi Paralel** (Semester 5, Program Studi Rekayasa Sistem Komputer, Jurusan Sistem Komputer, Fakultas MIPA, Universitas Tanjungpura).
 
 ---
 
-## 👥 Tim Peneliti / Pengembang
-1. **Muhammad Zaki Rakha Bahy** (NIM: ...) — *Lead Architect & Concurrency Engine* (`src/parallel_engine.py`, `run_benchmark.py`, `web/`, `app.py`)
-2. **Ahmad Dzaky** (NIM: ...) — *Filter Algorithm Specialist* (`src/filters.py`)
-3. **Farrel Nathannael** (NIM: ...) — *Hardware Profiling & Quality Assurance* (`src/monitor.py`, `src/validator.py`)
-4. **Guido Marco Silvio** (NIM: ...) — *Data Engineering & Visualization* (`src/image_generator.py`, `src/visualizer.py`)
+## Tim Peneliti & Pengembang (Kelompok 4)
+
+| No | Nama | NIM | Peran & Modul Utama |
+| :-: | :--- | :--- | :--- |
+| 1 | **Muhammad Zaki Rakha Bahy** | `H1051241066` | *Lead Architect & Concurrency Engine* (`src/parallel_engine.py`, `run_benchmark.py`, `web/`) |
+| 2 | **Ahmad Dzaky Buhairil Ma'arif** | `H1051241074` | *Filter Algorithm Specialist* (`src/filters.py`) |
+| 3 | **Farrel Nathannael** | `H1051241094` | *Hardware Profiling & Quality Assurance* (`src/monitor.py`, `src/validator.py`) |
+| 4 | **Guido Marco Silvio** | `H1051241006` | *Data Engineering & Visualization* (`src/image_generator.py`, `src/visualizer.py`) |
+
+**Dosen Pengampu:** Kartika Sari, S.Kom., M.Cs
 
 ---
 
-## 📁 Struktur Direktori
+## Struktur Direktori
+
 ```text
-UTS/
+komputasi-paralel-multiprocessing/
 ├── data/
-│   ├── dataset_30/                # Citra acuan master 4K (img_01.png) & dataset multiresolusi legasi
-│   ├── input/                     # Citra masukan standar
-│   └── output/                    # Citra hasil filter (Grayscale, Blur, Sobel)
-├── panduan_tugas_anggota/         # Panduan spesifikasi & prompt AI untuk tiap anggota
-│   ├── PANDUAN_AHMAD_FILTERS.md
-│   ├── PANDUAN_FARREL_PROFILING.md
-│   └── PANDUAN_GUIDO_VISUALISASI.md
+│   ├── dataset_30/                # Citra acuan master 4K & dataset multiresolusi
+│   ├── input/                     # Citra masukan uji
+│   └── output/                    # Citra keluaran hasil filter
 ├── results/
-│   ├── benchmark_results_latest.csv # Log data empiris riil hasil pengujian
-│   └── plots/                     # Gambar grafik analitis (300 DPI)
+│   ├── benchmark_results.csv      # Data telemetri mentah (810 iterasi)
+│   ├── benchmark_results_latest.csv # Salinan aktif yang dibaca dashboard web
+│   ├── benchmark_results_summary.csv # Ringkasan statistik 49 kolom × 27 kondisi
+│   └── plots/                     # Grafik analitis resolusi tinggi (300 DPI)
 ├── src/
-│   ├── filters.py                 # Algoritma filter spasial murni NumPy
-│   ├── image_generator.py         # Pembuat dataset citra sintetis
-│   ├── monitor.py                 # Profiling CPU (psutil) & perhitungan metrik
-│   ├── parallel_engine.py         # Partisi baris horizontal + boundary halo (k=1)
-│   ├── validator.py               # Uji kesetaraan bit-identik (np.array_equal)
-│   └── visualizer.py              # Generator kurva komparatif & Amdahl
-├── web/                           # Parallel Vision Workbench Web (FastAPI + Tailwind CSS)
+│   ├── filters.py                 # Implementasi filter spasial (Grayscale, Gaussian, Sobel)
+│   ├── generate_diagrams.py       # Generator diagram arsitektur & alir penelitian
+│   ├── image_generator.py         # Generator citra uji sintetis
+│   ├── monitor.py                 # Pemantauan utilisasi CPU (psutil) & metrik kinerja
+│   ├── parallel_engine.py         # Dekomposisi baris horizontal + boundary halo (k=1)
+│   ├── serial_engine.py           # Eksekusi sekuensial acuan (single-core baseline)
+│   ├── validator.py               # Verifikasi kesetaraan bit-identik (Δmax = 0)
+│   └── visualizer.py              # Generator kurva komparatif & Hukum Amdahl
+├── tests/                         # Unit test otomatis (pytest)
+├── tools/                         # Skrip utilitas verifikasi endpoint web & dataset
+├── web/                           # Parallel Vision Workbench (FastAPI + Tailwind CSS + Chart.js)
 │   ├── backend/                   # Service layer, routing API, & bridge komputasi
-│   ├── static/                    # CSS tokens, style Milkinside, JS modules, vendor assets
-│   ├── templates/                 # Shell HTML5 dengan navigasi sidebar rail kiri
+│   ├── static/                    # Stylesheet, modul JavaScript, & aset offline
+│   ├── templates/                 # Antarmuka HTML5 berbasis sidebar rail
 │   └── run_server.py              # Runner server web lokal (FastAPI + Uvicorn)
-├── tools/                         # Skrip utilitas verifikasi otomatis (SSE, live, integrity)
-├── requirements.txt               # Daftar pustaka dependensi
-├── run_benchmark.py               # Runner utama CLI pengujian Skenario A, B, C
-└── app.py                         # Web Dashboard Legasi (Streamlit - alternatif)
+├── citra.bat                      # Peluncur otomatis dashboard web untuk Windows
+├── requirements.txt               # Daftar pustaka dependensi Python
+├── run_benchmark.py               # Runner CLI pengujian Skenario A, B, dan C
+├── Dokumentasi Presentasi.png     # Dokumentasi sesi presentasi akhir Kelompok 4
+├── Proposal Komputasi Paralel.docx
+├── Laporan Akhir Komputasi Paralel_Kelompok 4_Softfile.docx
+└── Laporan Akhir Komputasi Paralel_Kelompok 4_Hardfile.docx
 ```
 
 ---
 
-## 🚀 Panduan Instalasi & Eksekusi
+## Panduan Instalasi & Eksekusi
 
 ### 1. Kloning Repositori & Pasang Dependensi
+
 ```bash
 git clone https://github.com/raintyaa/komputasi-paralel-multiprocessing.git
 cd komputasi-paralel-multiprocessing
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 2. Menjalankan Dashboard Web Interaktif (FastAPI + Tailwind CSS - Rekomendasi Utama)
-Jalankan runner server web lokal:
+### 2. Menjalankan Dashboard Web Interaktif (Parallel Vision Workbench)
+
+Pada Windows, cukup klik dua kali **`citra.bat`**, atau jalankan secara manual melalui terminal:
+
 ```bash
 python web/run_server.py
 ```
-Dashboard dapat langsung diakses melalui peramban di:
-- **URL Dashboard**: [http://localhost:8000](http://localhost:8000) atau [http://127.0.0.1:8000](http://127.0.0.1:8000)
-- **Dokumentasi Interaktif API**: [http://localhost:8000/docs](http://localhost:8000/docs)
 
-*Fitur Dashboard Web:*
-- Desain antarmuka *Milkinside Safe Dashboard white UI* (bento card 20px, capsule pills 9999px).
-- Navigasi *Sidebar Rail Kiri* 240px dengan telemetri hardware dan radar status run global.
-- **2 Mode Pengujian Ilmiah**:
-  1. **Mode Bertahap / Terpandu (*Guided Stepper*)**: Menjalankan pengujian runtut per skenario (Tahap 1 $\rightarrow$ Tahap 2 $\rightarrow$ Tahap 3) dengan penyimpanan akumulatif inkremental untuk mencegah *thermal throttling* dan menjamin akurasi data laporan.
-  2. **Mode Otomatis Penuh (*Full Batch Run*)**: Menjalankan seluruh kombinasi skenario secara serentak dalam sekali klik.
-- **Metodologi 30x Repetisi Ilmiah**: Menguji 1 citra acuan master fotografi 4K (`img_01.png` center-crop ke 512, 1024, 2048, 4096 px) sebanyak 30x putaran per perlakuan (90 uji per sub-skenario) guna memenuhi kaidah *Central Limit Theorem* (CLT) dengan agregasi $\text{Mean} \pm \text{Std}$.
-- **Jeda Pendinginan Termal (*Cool-down Buffer*)**: Jeda 2 detik otomatis antar-filter untuk menjaga suhu CPU dan clock speed tetap optimal.
-- Streaming benchmark Server-Sent Events (SSE) dengan pembatalan kooperatif (*graceful cancel*).
-- Verifikasi 100% bit-identik ($\Delta_{\max} = 0.000000$) dan visualisasi Chart.js spline + soft gradient fill.
-- **Ekspor Visualisasi Grafik Ilmiah**:
-  - Tombol unduh langsung gambar Chart.js (PNG dengan latar putih solid anti-transparan) siap disisipkan ke dokumen laporan.
-  - Tombol unduhan plot publikasi ilmiah beresolusi tinggi 300 DPI (Matplotlib) per skenario (/api/benchmark/plots/single/{scenario}).
-  - Tombol unduh paket bundel arsip ZIP 300 DPI (/api/benchmark/plots/bundle/zip) yang mengompilasi ketiga grafik publikasi secara otomatis.
+Dashboard dapat diakses melalui peramban pada:
+- **Dashboard Web:** `http://127.0.0.1:8000`
+- **Dokumentasi API (Swagger):** `http://127.0.0.1:8000/docs`
+
+**Fitur Utama Dashboard:**
+- **Tab 1 — Uji Interaktif (Live):** Eksekusi langsung perbandingan serial vs paralel dengan *persistent pre-warmed pool* dan inspeksi matriks selisih piksel ($\Delta_{\max} = 0.000000$).
+- **Tab 2 — Orkestrator Benchmark:** Mode pengujian bertahap (*guided*) dan otomatis penuh untuk 3 skenario × 27 kondisi × 30 repetisi (810 iterasi) dengan jeda pendinginan CPU 2 detik (*thermal cool-down*).
+- **Tab 3 — Analisis & Batas Amdahl:** Simulator kurva Hukum Amdahl interaktif dan visualisasi empiris Skenario A, B, dan C dengan ekspor plot 300 DPI.
+- **Tab 4 — Arsitektur Sistem:** Monitor telemetri utilisasi CPU per utas logis secara *real-time* (P-Core & E-Core) serta dokumentasi skema *Boundary Halo Insertion* ($k = 1$).
 
 ### 3. Eksekusi Pengujian CLI Mandiri (Headless Benchmark)
-Jika ingin menjalankan pengujian benchmark otomatis melalui terminal tanpa antarmuka grafis:
+
 ```bash
-# Menjalankan pengujian penuh 30x repetisi (standar ilmiah)
+# Pengujian penuh 30x repetisi (810 iterasi - standar ilmiah)
 python run_benchmark.py --repetitions 30
 
-# Menjalankan pengujian kilat (3 repetisi untuk verifikasi cepat)
+# Pengujian kilat (3 repetisi untuk verifikasi cepat)
 python run_benchmark.py --quick
 ```
 
-### 4. Menjalankan Dashboard Legasi (Streamlit - Opsi Alternatif)
-Versi dashboard awal berbasis Streamlit tetap dipertahankan sebagai opsi alternatif:
-```bash
-streamlit run app.py
-```
+---
+
+## Dokumen Laporan Akhir
+
+- **Softfile:** `Laporan Akhir Komputasi Paralel_Kelompok 4_Softfile.docx` — versi lengkap mencakup seluruh lampiran kode program dan dokumentasi presentasi (Lampiran A–F).
+- **Hardfile:** `Laporan Akhir Komputasi Paralel_Kelompok 4_Hardfile.docx` — versi cetak ringkas tanpa duplikasi kode program pada lampiran (Lampiran A–D).
