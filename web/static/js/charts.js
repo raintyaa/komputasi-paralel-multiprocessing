@@ -509,26 +509,46 @@
 (function () {
   "use strict";
 
-  const ArchTab = { booted: false, chart: null };
+  const ArchTab = { booted: false, chart: null, timer: null };
   const $ = (id) => App.el(id);
 
   ArchTab.init = async function () {
     ArchTab.booted = true;
     await ArchTab.refresh();
+    ArchTab.startLivePolling();
+  };
+
+  ArchTab.startLivePolling = function () {
+    if (ArchTab.timer) clearInterval(ArchTab.timer);
+    ArchTab.timer = setInterval(async () => {
+      const panel = $("tab-arch");
+      if (panel && !panel.hidden && panel.classList.contains("is-active")) {
+        await ArchTab.refresh();
+      }
+    }, 2000);
   };
 
   ArchTab.refresh = async function () {
     try {
       const res = await App.api("/api/system/cpu-utilization");
+      if (!res || !res.cores) return;
+
       const labels = res.cores.map((c) => `${c.core} (${c.role})`);
       const data = res.cores.map((c) => Number(c.percent.toFixed(1)));
       const colors = res.cores.map((c) => (c.role === "P-Core" ? "#1E40AF" : "#7C3AED"));
 
-      if (ArchTab.chart) ArchTab.chart.destroy();
       if (typeof window.Chart === "undefined") {
         console.error("Chart.js tidak tersedia (vendor offline gagal dimuat).");
         return;
       }
+
+      if (ArchTab.chart) {
+        ArchTab.chart.data.labels = labels;
+        ArchTab.chart.data.datasets[0].data = data;
+        ArchTab.chart.update();
+        return;
+      }
+
       ArchTab.chart = new window.Chart($("arch-cpu-chart"), {
         type: "bar",
         data: {
@@ -538,6 +558,9 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: {
+            duration: 400,
+          },
           plugins: { legend: { display: false } },
           scales: {
             x: { ticks: { color: "#0F172A", font: { size: 10 } } },
