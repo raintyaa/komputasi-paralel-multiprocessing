@@ -18,6 +18,12 @@ from ..services import bridge
 
 logger = logging.getLogger("pvwb.routes.system")
 
+# Inisialisasi awal telemetri CPU saat modul dimuat
+try:
+    psutil.cpu_percent(percpu=True)
+except Exception:
+    pass
+
 router = APIRouter(prefix="/api/system", tags=["system"])
 
 
@@ -31,7 +37,7 @@ async def get_specs() -> Dict[str, Any]:
 @router.get("/cpu-utilization", summary="Utilisasi CPU per logical core saat ini")
 async def get_cpu_utilization() -> Dict[str, Any]:
     """Telemetri penggunaan CPU per-core (untuk grafik Tab Arsitektur)."""
-    per_core = await run_in_threadpool(lambda: psutil.cpu_percent(percpu=True))
+    per_core = await run_in_threadpool(lambda: psutil.cpu_percent(interval=0.1, percpu=True))
     logical = len(per_core)
     cores = [
         {"core": f"Core {i + 1}", "role": "P-Core" if i < 8 else "E-Core", "percent": v}
